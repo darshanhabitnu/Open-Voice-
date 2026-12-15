@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Studio</title>
+<style>
+:root{--bg:#07080d;--s:rgba(255,255,255,.045);--b:rgba(255,255,255,.09);--t:#e9ebf5;--m:#8b90a6;--g:linear-gradient(135deg,#7c5cff,#22d3ee);--r:18px;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:radial-gradient(900px 500px at 12% -10%,rgba(124,92,255,.22),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(34,211,238,.14),transparent 55%),var(--bg);color:var(--t);font:15px/1.5 ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;min-height:100vh}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0 8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.orb{width:38px;height:38px;border-radius:50%;background:var(--g);box-shadow:0 0 28px rgba(124,92,255,.55),inset 0 0 12px rgba(255,255,255,.35)}
+h1{margin:0;font-size:1.25rem;letter-spacing:-.01em}.sub{color:var(--m);font-size:.82rem}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--b);background:var(--s);padding:6px 12px;border-radius:99px;font-size:.8rem;color:var(--m)}.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero{padding:26px 0 18px}.hero h2{margin:0;font-size:clamp(1.7rem,4.2vw,2.7rem);letter-spacing:-.025em;line-height:1.1;max-width:18ch}.hero h2 span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--m);max-width:56ch;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card h3{margin:0 0 12px;font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;color:var(--m);font-weight:600}.card+.card{margin-top:0}
+textarea{width:100%;min-height:190px;resize:vertical;background:rgba(0,0,0,.28);border:1px solid var(--b);border-radius:14px;color:var(--t);font:inherit;font-size:1.05rem;line-height:1.55;padding:14px 16px}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid #7c5cff;outline-offset:2px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:10px 0 16px;color:var(--m);font-size:.84rem;gap:10px}
+.ghost{background:none;border:1px solid var(--b);color:var(--t);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:.82rem}.ghost:hover{background:var(--s)}
+.rng{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;color:var(--m);font-size:.86rem;margin-bottom:18px}input[type=range]{width:100%;accent-color:#7c5cff}
+.cta{width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:650;font-size:1.02rem;color:#fff;background:var(--g);cursor:pointer;box-shadow:0 10px 34px -10px rgba(124,92,255,.8);transition:transform .15s,filter .2s}.cta:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}.cta:disabled{opacity:.55;cursor:wait}
+.state{min-height:22px;margin-top:12px;font-size:.88rem;color:var(--m)}.state.err{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.grp{flex-basis:100%;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin-top:6px}.seg button:disabled{opacity:.4;cursor:not-allowed}.chip{border:1px solid var(--b);background:transparent;color:var(--t);padding:7px 13px;border-radius:99px;cursor:pointer;font:inherit;font-size:.86rem}.chip[aria-pressed=true]{background:var(--g);border-color:transparent;color:#fff;font-weight:600}
+select,input[type=text]{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--b);color:var(--t);border-radius:12px;padding:10px 12px;font:inherit}
+.sec{margin-top:20px}.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--b);border-radius:12px;padding:3px;gap:3px}.seg button{border:0;background:none;color:var(--m);padding:9px;border-radius:9px;cursor:pointer;font:inherit}.seg button[aria-pressed=true]{background:rgba(124,92,255,.28);color:var(--t);font-weight:600}
+.vc{display:flex;align-items:center;gap:10px;border:1px solid var(--b);border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer}.vc[aria-checked=true]{border-color:#7c5cff;background:rgba(124,92,255,.14)}.vc .av{width:26px;height:26px;border-radius:50%;background:var(--g);flex:none}.vc span{flex:1}.vc button{background:none;border:0;color:var(--m);cursor:pointer;font-size:1.1rem}
+.add{margin-top:10px;border:1px dashed var(--b);border-radius:12px;padding:12px;display:none;gap:10px;flex-direction:column}.add.on{display:flex}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .ghost{flex:1;text-align:center}
+label.chk{display:flex;gap:10px;align-items:flex-start;font-size:.84rem;color:var(--m)}label.chk input{margin-top:3px;accent-color:#7c5cff}
+.sw{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:.9rem}
+.res{margin-top:18px}.player{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}.pb{width:54px;height:54px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 8px 24px -8px rgba(124,92,255,.9)}
+canvas{width:100%;height:72px;cursor:pointer;display:block}.tm{color:var(--m);font-variant-numeric:tabular-nums;font-size:.85rem}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;color:var(--m);font-size:.84rem;align-items:center}.acts a{color:var(--t);text-decoration:none;border:1px solid var(--b);padding:6px 13px;border-radius:99px}
+.hi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--b);font-size:.88rem}.hi:first-of-type{border-top:0}.hi small{color:var(--m)}
+footer{color:var(--m);font-size:.8rem;padding:26px 0 40px;max-width:80ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="w">
+<header><div class="brand"><div class="orb"></div><div><h1>Voice Studio</h1><div class="sub">OpenVoice V2 · MeloTTS · Kokoro · open source</div></div></div>
+<div class="pill"><span class="dot"></span>Runs on this Mac · no cloud</div></header>
+<div class="hero"><h2>Turn text into <span>natural speech</span>, privately.</h2><p>Pick a language model, choose a voice, and generate. Nothing leaves your computer.</p></div>
+<div class="grid">
+<section class="card"><h3>Your text</h3>
+<textarea id="text" maxlength="500" placeholder="Type or paste the words you want spoken…" aria-label="Text to speak"></textarea>
+<div class="meta"><span id="count">0 words · about 0 s</span><button class="ghost" id="ex">Use example</button></div>
+<div class="rng"><span>Speed</span><input type="range" id="speed" min="0.6" max="1.6" step="0.05" value="1" aria-label="Speed"><output id="spv">1.0×</output></div>
+<button class="cta" id="go">Generate voice</button><div class="state" id="state" aria-live="polite"></div></section>
+<aside class="card"><h3>Language model</h3><div class="chips" id="chips"></div>
+<select id="spk" aria-label="Speaker style"></select>
+<div class="sec"><h3>Voice mode</h3><div class="seg"><button id="m0" aria-pressed="true">Standard voice</button><button id="m1" aria-pressed="false">Clone a voice</button></div>
+<div id="clone" hidden><div id="vlist" role="radiogroup"></div>
+<button class="ghost" id="addb" style="margin-top:10px;width:100%">+ Add my voice</button>
+<div class="add" id="add"><input type="text" id="vn" placeholder="Name this voice" maxlength="40">
+<div class="row"><button class="ghost" id="up">Upload audio</button><button class="ghost" id="rc">● Record</button><input type="file" id="file" accept="audio/*" hidden></div>
+<div class="tm" id="pick">No audio yet. Use 20 to 30 seconds, one speaker, quiet room.</div>
+<label class="chk"><input type="checkbox" id="cons">This is my own voice, or the speaker agreed to this use.</label>
+<button class="cta" id="sv" style="padding:11px">Save voice</button></div></div></div>
+<div class="sw"><span>Invisible watermark<br><small style="color:var(--m)">Marks the audio as AI-made. Recommended.</small></span><input type="checkbox" id="wm" checked style="width:20px;height:20px;accent-color:#7c5cff"></div></aside></div>
+<section class="card res" id="res" hidden><h3>Result</h3><div class="player"><button class="pb" id="pb" aria-label="Play">▶</button><canvas id="cv" aria-label="Waveform"></canvas><span class="tm" id="tm">0:00</span></div>
+<div class="acts"><a id="dl" href="#" download="voice.wav">Download WAV</a><span id="info"></span></div></section>
+<section class="card" style="margin-top:18px"><h3>Recent</h3><div id="hist"><small style="color:var(--m)">Nothing yet.</small></div></section>
+<footer>Runs on this Mac only. Nothing is uploaded and no text is saved. Audio files stay in the outputs folder and a log with no text is kept in the logs folder. Clone only your own voice or one you have written permission to use. Do not enter patient data.</footer>
+</div><script>
+const $=i=>document.getElementById(i),H={'X-Studio':'1'};
+const EX={EN_NEWEST:"Hello team, this is our new voice studio. It runs on one laptop, it is free and open source, and it can replace a paid tool.",EN:"Good morning. This voice runs entirely on this computer, with no cloud and no subscription.",ES:"El resplandor del sol acaricia las olas.",FR:"La lueur dorée du soleil caresse les vagues.",ZH:"在这次vacation中，我们计划去Paris欣赏美景。",JP:"彼は毎朝ジョギングをして体を健康に保っています。",KR:"안녕하세요! 오늘은 날씨가 정말 좋네요."};
+const KEX={K_a:'Good morning. This voice runs entirely on this computer, with no cloud and no subscription.',K_b:'Good morning. This voice runs entirely on this computer, with no cloud and no subscription.',K_e:'Buenos días. Esta voz funciona completamente en este ordenador.',K_f:'Bonjour. Cette voix fonctionne entièrement sur cet ordinateur.',K_h:'नमस्ते। यह आवाज़ पूरी तरह इस कंप्यूटर पर चलती है।',K_i:'Buongiorno. Questa voce funziona interamente su questo computer.',K_p:'Bom dia. Esta voz funciona inteiramente neste computador.'};
+let M=[],cur='EN_NEWEST',clone=false,voice='sample',blob=null,aud=null,peaks=[],busy=0;
+const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{...H,...(o.headers||{})}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong.');return j};
+const say=(t,e)=>{$('state').textContent=t;$('state').className='state'+(e?' err':'')};
+function est(){const t=$('text').value.trim(),cjk=['ZH','JP','KR'].includes(cur),n=cjk?t.length:(t?t.split(/\s+/).length:0);$('count').textContent=cjk?`${n} characters · about ${Math.round(n/5)} s`:`${n} words · about ${Math.round(n/2.7)} s`}
+function models(){$('chips').innerHTML='';let g='';M.forEach(m=>{if(m.group!=g){g=m.group;const h=document.createElement('div');h.className='grp';h.textContent=g;$('chips').append(h)}const b=document.createElement('button');b.className='chip';b.textContent=m.label;b.setAttribute('aria-pressed',m.id==cur);b.onclick=()=>{cur=m.id;models();est()};$('chips').append(b)});
+const m=M.find(x=>x.id==cur);$('m1').disabled=!m.clone;$('m1').title=m.clone?'':'Kokoro voices cannot be cloned';if(!m.clone&&clone)mode(false);$('spk').innerHTML=m.speakers.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');$('spk').style.display=m.speakers.length>1?'':'none'}
+function vlist(v){$('vlist').innerHTML='';v.forEach(x=>{const d=document.createElement('div');d.className='vc';d.setAttribute('role','radio');d.tabIndex=0;d.setAttribute('aria-checked',x.id==voice);d.innerHTML='<div class="av"></div><span></span>';d.querySelector('span').textContent=x.name;
+d.onclick=()=>{voice=x.id;vlist(v)};d.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();d.click()}};
+if(x.id!='sample'){const r=document.createElement('button');r.textContent='×';r.title='Delete voice';r.onclick=async e=>{e.stopPropagation();if(confirm('Delete this voice?')){await api('/api/voice/'+x.id,{method:'DELETE'});if(voice==x.id)voice='sample';load()}};d.append(r)}$('vlist').append(d)})}
+async function load(){const j=await api('/api/models');M=j.models;models();vlist(j.voices);hist()}
+function mode(c){clone=c;$('m0').setAttribute('aria-pressed',!c);$('m1').setAttribute('aria-pressed',c);$('clone').hidden=!c}
+$('m0').onclick=()=>mode(false);$('m1').onclick=()=>mode(true);$('addb').onclick=()=>$('add').classList.toggle('on');
+$('text').oninput=est;$('ex').onclick=()=>{$('text').value=EX[cur]||KEX[cur]||'';est()};$('speed').oninput=e=>$('spv').textContent=(+e.target.value).toFixed(1)+'×';
+$('up').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];if(f){blob=f;$('pick').textContent='Selected: '+f.name}};
+let rec,ch=[],tk,t0;$('rc').onclick=async()=>{if(rec&&rec.state=='recording'){rec.stop();return}try{const s=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(s);ch=[];rec.ondataavailable=e=>ch.push(e.data);
+rec.onstop=()=>{clearInterval(tk);s.getTracks().forEach(t=>t.stop());blob=new Blob(ch,{type:rec.mimeType});$('rc').textContent='● Record again';$('pick').textContent=`Recorded ${Math.round((Date.now()-t0)/1000)} s. Ready to save.`};
+rec.start();t0=Date.now();$('rc').textContent='■ Stop';tk=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);$('pick').textContent='Recording… '+s+' s';if(s>=60)rec.stop()},500)}catch{$('pick').textContent='Microphone blocked. Allow it in the browser, or upload a file.'}};
+$('sv').onclick=async()=>{if(!blob)return $('pick').textContent='Add or record audio first.';if(!$('cons').checked)return $('pick').textContent='Please confirm the consent box.';$('sv').disabled=true;$('pick').textContent='Reading the voice… about 15 s.';
+try{const j=await api('/api/voice',{method:'POST',headers:{'X-Name':encodeURIComponent($('vn').value||'My voice'),'X-Consent':'yes'},body:blob});voice=j.id;blob=null;$('vn').value='';$('cons').checked=false;$('add').classList.remove('on');$('pick').textContent='Saved.';await load()}catch(e){$('pick').textContent=e.message}$('sv').disabled=false};
+$('go').onclick=async()=>{const text=$('text').value.trim();if(!text)return say('Write some text first.',1);$('go').disabled=true;const t=Date.now(),iv=setInterval(()=>say(`Generating on this Mac… ${Math.round((Date.now()-t)/1000)} s (usually 5 to 40 s)`),500);say('Generating on this Mac…');
+try{const j=await api('/api/speak',{method:'POST',body:JSON.stringify({text,model:cur,speaker:$('spk').value,speed:$('speed').value,clone,voice,watermark:$('wm').checked})});say('');await play(j.id,`${j.duration} s of audio · made in ${j.took} s`);hist()}catch(e){say(e.message,1)}clearInterval(iv);$('go').disabled=false};
+async function play(id,info){const b=await (await fetch('/out/'+id)).blob();if(aud){aud.pause();URL.revokeObjectURL(aud.src)}aud=new Audio(URL.createObjectURL(b));$('dl').href=aud.src;$('dl').download=id;$('info').textContent=info||'';$('res').hidden=false;
+const ctx=new AudioContext(),buf=await ctx.decodeAudioData(await b.arrayBuffer()),d=buf.getChannelData(0),n=140,s=Math.floor(d.length/n);peaks=Array.from({length:n},(_,i)=>{let m=0;for(let k=i*s;k<(i+1)*s;k+=8)m=Math.max(m,Math.abs(d[k]));return m});ctx.close();draw();
+aud.ontimeupdate=draw;aud.onended=()=>{$('pb').textContent='▶';draw()};aud.play();$('pb').textContent='❚❚';$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function draw(){const c=$('cv'),r=devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;const x=c.getContext('2d'),w=c.width/peaks.length,p=aud&&aud.duration?aud.currentTime/aud.duration:0;
+peaks.forEach((v,i)=>{const h=Math.max(3*r,v*c.height*.95);x.fillStyle=i/peaks.length<p?'#7c5cff':'rgba(255,255,255,.28)';x.beginPath();x.roundRect(i*w+w*.2,(c.height-h)/2,w*.6,h,w*.3);x.fill()});
+const f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');$('tm').textContent=aud?f(aud.currentTime)+' / '+f(aud.duration||0):'0:00'}
+$('pb').onclick=()=>{if(!aud)return;aud.paused?(aud.play(),$('pb').textContent='❚❚'):(aud.pause(),$('pb').textContent='▶')};
+$('cv').onclick=e=>{if(aud&&aud.duration)aud.currentTime=e.offsetX/e.target.clientWidth*aud.duration};addEventListener('resize',()=>aud&&draw());
+async function hist(){const h=await api('/api/history');if(!h.length)return;$('hist').innerHTML='';h.forEach(r=>{const d=document.createElement('div');d.className='hi';d.innerHTML='<div><div class="a"></div><small class="b"></small></div><button class="ghost">Play</button>';
+d.querySelector('.a').textContent=`${r.speaker} · ${r.clone?'cloned voice':'standard voice'} · ${r.duration} s`;d.querySelector('.b').textContent=r.ts;d.querySelector('button').onclick=()=>play(r.file,`${r.duration} s of audio · from history`);$('hist').append(d)})}
+load().catch(e=>say(e.message,1));est();
+</script></body></html>
