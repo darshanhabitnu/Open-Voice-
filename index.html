@@ -35,10 +35,12 @@ canvas{width:100%;height:72px;cursor:pointer;display:block}.tm{color:var(--m);fo
 .hi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--b);font-size:.88rem}.hi:first-of-type{border-top:0}.hi small{color:var(--m)}
 footer{color:var(--m);font-size:.8rem;padding:26px 0 40px;max-width:80ch}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.demo{border:1px solid rgba(124,92,255,.5);background:rgba(124,92,255,.12);border-radius:14px;padding:12px 16px;margin:0 0 18px;font-size:.9rem}
 </style></head><body><div class="w">
 <header><div class="brand"><div class="orb"></div><div><h1>Voice Studio</h1><div class="sub">OpenVoice V2 · MeloTTS · Kokoro · open source</div></div></div>
-<div class="pill"><span class="dot"></span>Runs on this Mac · no cloud</div></header>
+<div class="pill"><span class="dot"></span><span id="pt">Runs on this Mac · no cloud</span></div></header>
 <div class="hero"><h2>Turn text into <span>natural speech</span>, privately.</h2><p>Pick a language model, choose a voice, and generate. Nothing leaves your computer.</p></div>
+<div class="demo" id="demo" hidden><b>Preview.</b> This public page plays pre-made samples. It cannot speak the text you type. To use it for real, run Voice Studio on your own computer.</div>
 <div class="grid">
 <section class="card"><h3>Your text</h3>
 <textarea id="text" maxlength="500" placeholder="Type or paste the words you want spoken…" aria-label="Text to speak"></textarea>
@@ -59,17 +61,20 @@ footer{color:var(--m);font-size:.8rem;padding:26px 0 40px;max-width:80ch}
 <section class="card res" id="res" hidden><h3>Result</h3><div class="player"><button class="pb" id="pb" aria-label="Play">▶</button><canvas id="cv" aria-label="Waveform"></canvas><span class="tm" id="tm">0:00</span></div>
 <div class="acts"><a id="dl" href="#" download="voice.wav">Download WAV</a><span id="info"></span></div></section>
 <section class="card" style="margin-top:18px"><h3>Recent</h3><div id="hist"><small style="color:var(--m)">Nothing yet.</small></div></section>
-<footer>Runs on this Mac only. Nothing is uploaded and no text is saved. Audio files stay in the outputs folder and a log with no text is kept in the logs folder. Clone only your own voice or one you have written permission to use. Do not enter patient data.</footer>
+<footer id="foot">Runs on this Mac only. Nothing is uploaded and no text is saved. Audio files stay in the outputs folder and a log with no text is kept in the logs folder. Clone only your own voice or one you have written permission to use. Do not enter patient data.</footer>
 </div><script>
 const $=i=>document.getElementById(i),H={'X-Studio':'1'};
 const EX={EN_NEWEST:"Hello team, this is our new voice studio. It runs on one laptop, it is free and open source, and it can replace a paid tool.",EN:"Good morning. This voice runs entirely on this computer, with no cloud and no subscription.",ES:"El resplandor del sol acaricia las olas.",FR:"La lueur dorée du soleil caresse les vagues.",ZH:"在这次vacation中，我们计划去Paris欣赏美景。",JP:"彼は毎朝ジョギングをして体を健康に保っています。",KR:"안녕하세요! 오늘은 날씨가 정말 좋네요."};
 const KEX={K_a:'Good morning. This voice runs entirely on this computer, with no cloud and no subscription.',K_b:'Good morning. This voice runs entirely on this computer, with no cloud and no subscription.',K_e:'Buenos días. Esta voz funciona completamente en este ordenador.',K_f:'Bonjour. Cette voix fonctionne entièrement sur cet ordinateur.',K_h:'नमस्ते। यह आवाज़ पूरी तरह इस कंप्यूटर पर चलती है।',K_i:'Buongiorno. Questa voce funziona interamente su questo computer.',K_p:'Bom dia. Esta voz funciona inteiramente neste computador.'};
 let M=[],cur='EN_NEWEST',clone=false,voice='sample',blob=null,aud=null,peaks=[],busy=0;
-const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{...H,...(o.headers||{})}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong.');return j};
+const DEMO=!['127.0.0.1','localhost'].includes(location.hostname);let CL={};
+async function demo(p,o){if(p=='/api/models'){const j=await (await fetch('preview/models.json')).json();CL=j.clips;return j}if(p=='/api/history')return[];
+if(p=='/api/speak'){const b=JSON.parse(o.body),c=CL[b.model+'|'+b.speaker]||Object.entries(CL).find(([k])=>k.startsWith(b.model+'|'))?.[1];if(!c)throw Error('No sample for this voice.');return{id:'preview/audio/'+c.file,duration:c.duration,took:0}}throw Error('Not available in the preview.')}
+const api=async(p,o={})=>{if(DEMO)return demo(p,o);const r=await fetch(p,{...o,headers:{...H,...(o.headers||{})}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong.');return j};
 const say=(t,e)=>{$('state').textContent=t;$('state').className='state'+(e?' err':'')};
 function est(){const t=$('text').value.trim(),cjk=['ZH','JP','KR'].includes(cur),n=cjk?t.length:(t?t.split(/\s+/).length:0);$('count').textContent=cjk?`${n} characters · about ${Math.round(n/5)} s`:`${n} words · about ${Math.round(n/2.7)} s`}
 function models(){$('chips').innerHTML='';let g='';M.forEach(m=>{if(m.group!=g){g=m.group;const h=document.createElement('div');h.className='grp';h.textContent=g;$('chips').append(h)}const b=document.createElement('button');b.className='chip';b.textContent=m.label;b.setAttribute('aria-pressed',m.id==cur);b.onclick=()=>{cur=m.id;models();est()};$('chips').append(b)});
-const m=M.find(x=>x.id==cur);$('m1').disabled=!m.clone;$('m1').title=m.clone?'':'Kokoro voices cannot be cloned';if(!m.clone&&clone)mode(false);$('spk').innerHTML=m.speakers.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');$('spk').style.display=m.speakers.length>1?'':'none'}
+const m=M.find(x=>x.id==cur);$('m1').disabled=!m.clone;$('m1').title=m.clone?'':'Cloning is not available for this model here';if(!m.clone&&clone)mode(false);$('spk').innerHTML=m.speakers.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');$('spk').style.display=m.speakers.length>1?'':'none'}
 function vlist(v){$('vlist').innerHTML='';v.forEach(x=>{const d=document.createElement('div');d.className='vc';d.setAttribute('role','radio');d.tabIndex=0;d.setAttribute('aria-checked',x.id==voice);d.innerHTML='<div class="av"></div><span></span>';d.querySelector('span').textContent=x.name;
 d.onclick=()=>{voice=x.id;vlist(v)};d.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();d.click()}};
 if(x.id!='sample'){const r=document.createElement('button');r.textContent='×';r.title='Delete voice';r.onclick=async e=>{e.stopPropagation();if(confirm('Delete this voice?')){await api('/api/voice/'+x.id,{method:'DELETE'});if(voice==x.id)voice='sample';load()}};d.append(r)}$('vlist').append(d)})}
@@ -83,9 +88,9 @@ rec.onstop=()=>{clearInterval(tk);s.getTracks().forEach(t=>t.stop());blob=new Bl
 rec.start();t0=Date.now();$('rc').textContent='■ Stop';tk=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);$('pick').textContent='Recording… '+s+' s';if(s>=60)rec.stop()},500)}catch{$('pick').textContent='Microphone blocked. Allow it in the browser, or upload a file.'}};
 $('sv').onclick=async()=>{if(!blob)return $('pick').textContent='Add or record audio first.';if(!$('cons').checked)return $('pick').textContent='Please confirm the consent box.';$('sv').disabled=true;$('pick').textContent='Reading the voice… about 15 s.';
 try{const j=await api('/api/voice',{method:'POST',headers:{'X-Name':encodeURIComponent($('vn').value||'My voice'),'X-Consent':'yes'},body:blob});voice=j.id;blob=null;$('vn').value='';$('cons').checked=false;$('add').classList.remove('on');$('pick').textContent='Saved.';await load()}catch(e){$('pick').textContent=e.message}$('sv').disabled=false};
-$('go').onclick=async()=>{const text=$('text').value.trim();if(!text)return say('Write some text first.',1);$('go').disabled=true;const t=Date.now(),iv=setInterval(()=>say(`Generating on this Mac… ${Math.round((Date.now()-t)/1000)} s (usually 5 to 40 s)`),500);say('Generating on this Mac…');
-try{const j=await api('/api/speak',{method:'POST',body:JSON.stringify({text,model:cur,speaker:$('spk').value,speed:$('speed').value,clone,voice,watermark:$('wm').checked})});say('');await play(j.id,`${j.duration} s of audio · made in ${j.took} s`);hist()}catch(e){say(e.message,1)}clearInterval(iv);$('go').disabled=false};
-async function play(id,info){const b=await (await fetch('/out/'+id)).blob();if(aud){aud.pause();URL.revokeObjectURL(aud.src)}aud=new Audio(URL.createObjectURL(b));$('dl').href=aud.src;$('dl').download=id;$('info').textContent=info||'';$('res').hidden=false;
+$('go').onclick=async()=>{const text=$('text').value.trim();if(!text)return say('Write some text first.',1);$('go').disabled=true;const t=Date.now(),iv=setInterval(()=>say(DEMO?'Loading the sample…':`Generating on this Mac… ${Math.round((Date.now()-t)/1000)} s (usually 5 to 40 s)`),500);say(DEMO?'Loading the sample…':'Generating on this Mac…');
+try{const j=await api('/api/speak',{method:'POST',body:JSON.stringify({text,model:cur,speaker:$('spk').value,speed:$('speed').value,clone,voice,watermark:$('wm').checked})});clearInterval(iv);say('');await play(j.id,DEMO?'Preview sample · pre-made, not your typed text':`${j.duration} s of audio · made in ${j.took} s`);hist()}catch(e){say(e.message,1)}clearInterval(iv);$('go').disabled=false};
+async function play(id,info){const b=await (await fetch(DEMO?id:'/out/'+id)).blob();if(aud){aud.pause();URL.revokeObjectURL(aud.src)}aud=new Audio(URL.createObjectURL(b));$('dl').href=aud.src;$('dl').download=id.split('/').pop();$('dl').textContent=DEMO?'Download sample':'Download WAV';$('info').textContent=info||'';$('res').hidden=false;
 const ctx=new AudioContext(),buf=await ctx.decodeAudioData(await b.arrayBuffer()),d=buf.getChannelData(0),n=140,s=Math.floor(d.length/n);peaks=Array.from({length:n},(_,i)=>{let m=0;for(let k=i*s;k<(i+1)*s;k+=8)m=Math.max(m,Math.abs(d[k]));return m});ctx.close();draw();
 aud.ontimeupdate=draw;aud.onended=()=>{$('pb').textContent='▶';draw()};aud.play();$('pb').textContent='❚❚';$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function draw(){const c=$('cv'),r=devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;const x=c.getContext('2d'),w=c.width/peaks.length,p=aud&&aud.duration?aud.currentTime/aud.duration:0;
@@ -95,5 +100,6 @@ $('pb').onclick=()=>{if(!aud)return;aud.paused?(aud.play(),$('pb').textContent='
 $('cv').onclick=e=>{if(aud&&aud.duration)aud.currentTime=e.offsetX/e.target.clientWidth*aud.duration};addEventListener('resize',()=>aud&&draw());
 async function hist(){const h=await api('/api/history');if(!h.length)return;$('hist').innerHTML='';h.forEach(r=>{const d=document.createElement('div');d.className='hi';d.innerHTML='<div><div class="a"></div><small class="b"></small></div><button class="ghost">Play</button>';
 d.querySelector('.a').textContent=`${r.speaker} · ${r.clone?'cloned voice':'standard voice'} · ${r.duration} s`;d.querySelector('.b').textContent=r.ts;d.querySelector('button').onclick=()=>play(r.file,`${r.duration} s of audio · from history`);$('hist').append(d)})}
+if(DEMO){$('demo').hidden=false;$('pt').textContent='Preview · pre-made samples';$('foot').textContent='This is a preview with pre-made samples. Nothing you type is sent anywhere. The real Voice Studio runs only on your own computer. Do not enter patient or personal data.'}
 load().catch(e=>say(e.message,1));est();
 </script></body></html>

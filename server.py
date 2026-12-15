@@ -94,7 +94,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.ok():return
         p=self.path.split("?")[0]
-        if p=="/":return self.send(200,(HERE/"static/index.html").read_bytes(),"text/html; charset=utf-8")
+        if p=="/":return self.send(200,(HERE/"index.html").read_bytes(),"text/html; charset=utf-8")
         if p=="/api/models":return self.send(200,dict(models=[dict(id=i,label=l,speakers=[list(s) for s in sp],group="Kokoro" if i.startswith("K_") else "OpenVoice + MeloTTS",clone=not i.startswith("K_")) for i,l,_,sp in MODELS],voices=voices(),max_chars=MAXC))
         if p=="/api/history":
             rows=[json.loads(l) for l in LOG.read_text().splitlines()] if LOG.exists() else []

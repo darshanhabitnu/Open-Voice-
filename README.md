@@ -2,6 +2,9 @@
 
 A local web page for text to speech. It uses OpenVoice V2 with MeloTTS (voice cloning) and Kokoro (standard voices). It runs on your own computer only.
 
+## Live preview
+The page `index.html` also works on GitHub Pages in a preview mode. It shows the real interface and plays 18 pre-made samples from `preview/audio/`. It cannot speak typed text, and cloning is off. All samples use standard voices, so no cloned voice is published.
+
 ## Models
 | Engine | Models | Styles | Clone |
 |---|---|---|---|
