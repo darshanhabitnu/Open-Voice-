@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: voice-studio
+    runtime: docker
+    plan: pro # 4 GB RAM / 2 CPU recommended for OpenVoice V2 + MeloTTS
+    region: oregon
+    healthCheckPath: /healthz
+    disk:
+      name: voice-studio-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: PORT
+        value: "8765"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: DATA_DIR
+        value: /data
+      - key: HF_HOME
+        value: /data/hf_cache
+      - key: TORCH_HOME
+        value: /data/torch_cache
+      - key: ALLOWED_HOSTS
+        value: "*"
+      - key: HF_HUB_OFFLINE
+        value: "0"
+      - key: TRANSFORMERS_OFFLINE
+        value: "0"
+      - key: AUTH_USER
+        value: admin
+      - key: AUTH_PASS
+        sync: false # Set a strong password in the Render dashboard
