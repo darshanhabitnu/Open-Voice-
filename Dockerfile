@@ -25,15 +25,29 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     mecab-ipadic-utf8 \
     && rm -rf /var/lib/apt/lists/*
 
-# Pin setuptools<81, numpy<2, av==12.3.0 per OpenVoice V2 / MeloTTS compatibility notes
+# Pin setuptools<81, numpy==1.23.5 (for librosa==0.9.1), av==12.3.0, and huggingface_hub<1.0 (for transformers==4.27.4)
 RUN pip install --upgrade pip "setuptools<81" wheel \
     && pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu \
-    && pip install "numpy<2.0" av==12.3.0 huggingface_hub soundfile \
-    && printf 'numpy<2.0\nav==12.3.0\nsetuptools<81\n' > /tmp/constraints.txt
+    && pip install "numpy==1.23.5" av==12.3.0 "huggingface_hub<1.0" soundfile \
+    && printf 'numpy==1.23.5\nav==12.3.0\nsetuptools<81\nhuggingface_hub<1.0\n' > /tmp/constraints.txt
 
-# Install OpenVoice V2 (source + Python package) and MeloTTS
+# Install OpenVoice V2 with --no-deps because its setup.py pins faster-whisper==0.9.0
+# (conflicts with av==12.3.0) and numpy==1.22.0. Use faster-whisper==1.0.3 (av>=11,<13).
 RUN git clone --depth 1 https://github.com/myshell-ai/OpenVoice.git /opt/OpenVoice \
-    && pip install -c /tmp/constraints.txt -e /opt/OpenVoice \
+    && pip install -c /tmp/constraints.txt --no-deps -e /opt/OpenVoice \
+    && pip install -c /tmp/constraints.txt \
+        librosa==0.9.1 \
+        faster-whisper==1.0.3 \
+        pydub==0.25.1 \
+        wavmark==0.0.3 \
+        eng_to_ipa==0.0.2 \
+        inflect==7.0.0 \
+        unidecode==1.3.7 \
+        whisper-timestamped==1.14.2 \
+        pypinyin==0.50.0 \
+        cn2an==0.5.22 \
+        jieba==0.42.1 \
+        langid==1.1.6 \
     && pip install -c /tmp/constraints.txt git+https://github.com/myshell-ai/MeloTTS.git \
     && rm /tmp/constraints.txt
 
