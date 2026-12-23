@@ -62,7 +62,8 @@ COPY server.py index.html ./
 COPY engines ./engines
 COPY preview ./preview
 
-RUN mkdir -p /data/voices /data/outputs /data/logs /data/hf_cache /data/torch_cache
+RUN mkdir -p /data/voices /data/outputs /data/logs /data/hf_cache /data/torch_cache \
+    && chmod -R 777 /data /opt/OpenVoice
 
 EXPOSE 8765
 

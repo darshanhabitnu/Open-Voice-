@@ -1,3 +1,13 @@
+---
+title: Voice Studio
+emoji: 🎙️
+colorFrom: indigo
+colorTo: purple
+sdk: docker
+app_port: 8765
+pinned: false
+---
+
 # Voice Studio
 
 A local web page for text to speech. It uses OpenVoice V2 with MeloTTS (voice cloning) and Kokoro (standard voices). It runs on your own computer only.
