@@ -1,10 +1,32 @@
 services:
-  # Free Render Static Site (preview mode + in-browser Kokoro English via WASM).
-  # Note: Render's 512 MB free Web Service cannot run PyTorch/OpenVoice/MeloTTS
-  # and does not support persistent disks. For the full Docker backend (using
-  # Dockerfile), switch to a paid 4 GB+ RAM Web Service (plan: pro + /data disk).
   - type: web
     name: voice-studio
-    runtime: static
-    buildCommand: mkdir -p dist && cp index.html dist/ && cp -r preview dist/
-    staticPublishPath: ./dist
+    runtime: docker
+    plan: pro # 4 GB RAM / 2 CPU recommended for OpenVoice V2 + MeloTTS
+    region: oregon
+    healthCheckPath: /healthz
+    disk:
+      name: voice-studio-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: PORT
+        value: "8765"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: DATA_DIR
+        value: /data
+      - key: HF_HOME
+        value: /data/hf_cache
+      - key: TORCH_HOME
+        value: /data/torch_cache
+      - key: ALLOWED_HOSTS
+        value: "*"
+      - key: HF_HUB_OFFLINE
+        value: "0"
+      - key: TRANSFORMERS_OFFLINE
+        value: "0"
+      - key: AUTH_USER
+        value: admin
+      - key: AUTH_PASS
+        sync: false # Set a strong password in the Render dashboard
