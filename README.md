@@ -24,6 +24,25 @@ The page `index.html` also works on GitHub Pages in a preview mode. It shows the
 - `./run.sh`, then open http://127.0.0.1:8765
 - Wait for the line "Voice Studio ready".
 
+## Deploy on Render
+This repo includes `Dockerfile`, `.dockerignore`, and `render.yaml` to deploy the OpenVoice V2 + MeloTTS backend as a Docker Web Service (no Kokoro or NLLB/MMS-TTS).
+
+1. Commit and push your changes to GitHub (`origin/main`).
+2. In Render, go to **New + → Blueprint** and select this repository (or create a Web Service pointing to `Dockerfile`).
+3. Keep a **4 GB+ RAM** plan (e.g. `pro` / 2 CPU, 4 GB RAM) — Render's 512 MB free tier cannot run PyTorch/OpenVoice/MeloTTS.
+4. Set the secret environment variable `AUTH_PASS` (default username is `AUTH_USER=admin`) to enable HTTP Basic Auth on the public URL. Leave `AUTH_PASS` blank only if you intentionally want public unauthenticated access.
+5. Persistent disk mounted at `/data` stores `voices/`, `outputs/`, `logs/`, and cached Hugging Face / Torch Hub models across restarts (`DATA_DIR=/data`).
+6. First request for a language downloads its MeloTTS model from Hugging Face into `/data/hf_cache` (may take longer on first use).
+
+| Env var | Default (local) | Render value | Purpose |
+|---|---|---|---|
+| `HOST` | `127.0.0.1` | `0.0.0.0` | Bind address |
+| `PORT` | `8765` | `8765` | HTTP port |
+| `DATA_DIR` | repo dir | `/data` | Directory for `voices/`, `outputs/`, `logs/` |
+| `ALLOWED_HOSTS` | `127.0.0.1,localhost` | `*` | Allowed `Host` header values (comma-separated) |
+| `AUTH_USER` / `AUTH_PASS` | unset | `admin` / *(secret)* | Optional HTTP Basic Auth (`/healthz` is exempt) |
+| `HF_HUB_OFFLINE` / `TRANSFORMERS_OFFLINE` | `1` | `0` | Allow downloading MeloTTS models on first use |
+
 ## Safety
 - It listens on 127.0.0.1 only and refuses other host names. It has no login, so do not put it on the internet.
 - Models load in offline mode, so download them once first.

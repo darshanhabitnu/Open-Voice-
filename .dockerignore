@@ -1,0 +1,13 @@
+.git
+.gitignore
+voices/
+outputs/
+logs/
+engines/kokoro/
+__pycache__/
+*.pyc
+*.DS_Store
+README.md
+skills/
+Dockerfile
+render.yaml
