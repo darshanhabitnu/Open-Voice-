@@ -25,14 +25,11 @@ The page `index.html` also works on GitHub Pages in a preview mode. It shows the
 - Wait for the line "Voice Studio ready".
 
 ## Deploy on Render
-This repo includes `Dockerfile`, `.dockerignore`, and `render.yaml` to deploy the OpenVoice V2 + MeloTTS backend as a Docker Web Service (no Kokoro or NLLB/MMS-TTS).
+- **Free tier (default in `render.yaml`):** Deploys as a free **Render Static Site** serving `index.html` and `preview/` — full UI, in-browser **Kokoro English** (WASM), 18 pre-made samples, and browser speech fallback. No server-side cloning or paid plan needed.
+- **Full backend (paid):** Render's 512 MB free Web Service cannot run PyTorch/OpenVoice/MeloTTS and does not support persistent disks. To deploy the full **OpenVoice V2 + MeloTTS** backend using `Dockerfile`, create a **Docker Web Service** on a **4 GB+ RAM** plan (e.g. `pro`), mount a persistent disk at `/data`, and set the env vars below.
 
-1. Commit and push your changes to GitHub (`origin/main`).
-2. In Render, go to **New + → Blueprint** and select this repository (or create a Web Service pointing to `Dockerfile`).
-3. Keep a **4 GB+ RAM** plan (e.g. `pro` / 2 CPU, 4 GB RAM) — Render's 512 MB free tier cannot run PyTorch/OpenVoice/MeloTTS.
-4. Set the secret environment variable `AUTH_PASS` (default username is `AUTH_USER=admin`) to enable HTTP Basic Auth on the public URL. Leave `AUTH_PASS` blank only if you intentionally want public unauthenticated access.
-5. Persistent disk mounted at `/data` stores `voices/`, `outputs/`, `logs/`, and cached Hugging Face / Torch Hub models across restarts (`DATA_DIR=/data`).
-6. First request for a language downloads its MeloTTS model from Hugging Face into `/data/hf_cache` (may take longer on first use).
+1. Open **New + → Blueprint** on Render (or click the Deploy to Render link for `darshanhabitnu/Open-Voice-`).
+2. Deploy with the free static Blueprint as-is, **or** switch to a Docker Web Service (`Dockerfile`) on a 4 GB+ RAM plan and set `AUTH_PASS` (default `AUTH_USER=admin`).
 
 | Env var | Default (local) | Render value | Purpose |
 |---|---|---|---|
